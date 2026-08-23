@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+/* class-based dark mode (the hero toggles `.dark` on <html>) */
+@custom-variant dark (&:is(.dark *));
+
+/* light palette */
+:root {
+  --background: #f7f7f5;
+  --foreground: #14141a;
+  --surface: #ffffff;
+  --surface2: #f0f0ee;
+  --line: #e3e3df;
+  --muted: #5a5f6b;
+  --faint: #8b909c;
+  --accent: #b8791b;
+}
+
+/* dark palette (brand default) */
+.dark {
+  --background: #000000;
+  --foreground: #f2f2f5;
+  --surface: #0c0d11;
+  --surface2: #141419;
+  --line: #24242b;
+  --muted: #9096a4;
+  --faint: #6b7180;
+  --accent: #f0a227;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface2: var(--surface2);
+  --color-line: var(--line);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --font-mono: "Fira Code", ui-monospace, SFMono-Regular, Consolas, monospace;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+html, body, #root { min-height: 100%; }
+body { margin: 0; background: var(--background); color: var(--foreground); }
+
+::selection { background: var(--accent); color: #000; }
