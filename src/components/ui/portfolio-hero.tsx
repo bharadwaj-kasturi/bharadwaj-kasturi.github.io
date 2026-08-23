@@ -193,58 +193,23 @@ export default function Component() {
             )}
           </div>
 
-          {/* Monogram */}
+          {/* Wordmark */}
           <a
             href="#"
             aria-label="Home — Bharadwaj Kasturi"
-            className="group"
+            className="group inline-flex items-baseline font-mono text-2xl font-bold tracking-tight md:text-[1.7rem]"
             onClick={(e) => {
               e.preventDefault();
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
           >
-            <svg
-              width="44"
-              height="44"
-              viewBox="0 0 44 44"
-              className="transition-transform duration-300 group-hover:scale-105"
-              role="img"
+            <span
+              className="transition-colors duration-300"
+              style={{ color: isDark ? "hsl(0 0% 100%)" : "hsl(0 0% 10%)" }}
             >
-              <rect
-                x="2"
-                y="2"
-                width="40"
-                height="40"
-                rx="11"
-                fill="none"
-                strokeWidth="1.6"
-                className="transition-colors duration-300"
-                style={{ stroke: isDark ? "#2c2c34" : "#d7d7d2" }}
-              />
-              <rect
-                x="2"
-                y="2"
-                width="40"
-                height="40"
-                rx="11"
-                fill="none"
-                strokeWidth="1.6"
-                className="opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                style={{ stroke: ACCENT }}
-              />
-              <text
-                x="22"
-                y="28.5"
-                textAnchor="middle"
-                fontFamily="'Fira Code', monospace"
-                fontSize="15"
-                fontWeight="700"
-                letterSpacing="0.5"
-                fill={ACCENT}
-              >
-                BK
-              </text>
-            </svg>
+              bk
+            </span>
+            <span className="ml-0.5 animate-blink" style={{ color: ACCENT }}>_</span>
           </a>
 
           {/* Theme Toggle */}
