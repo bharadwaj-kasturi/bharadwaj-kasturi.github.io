@@ -54,7 +54,7 @@ export const roles = [
 
 export const education = [
   { degree: "PG in Cyber Security and Digital Forensics", inst: "Rashtriya Raksha University, Gujarat", score: "9.0 CGPA", year: "2025" },
-  { degree: "Bachelor of Forensic Science", inst: "Parul University, Gujarat", score: "7.17 CGPA", year: "2023" },
+  { degree: "Bachelor of Forensic Science", inst: "Parul University, Gujarat", score: "7.17 CGPA", year: "2024" },
 ];
 
 export const certs = [
