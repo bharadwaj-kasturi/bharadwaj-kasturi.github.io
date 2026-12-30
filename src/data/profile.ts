@@ -1,7 +1,9 @@
 export const site = {
   url: "https://bharadwaj-kasturi.github.io",
   name: "Bharadwaj Kasturi",
+  role: "Penetration tester.",
   tagline: "Breaking systems to make them safer.",
+  bio: "I test web, API, mobile, network and cloud systems from Bengaluru, India. I also work on red team engagements and hunt bug bounties.",
   description:
     "Bharadwaj Kasturi is a security engineer in Bengaluru, India. Penetration testing for web, API, mobile, network and cloud, with step-by-step write-ups.",
   email: "kasturi.bharadwaj@outlook.com",

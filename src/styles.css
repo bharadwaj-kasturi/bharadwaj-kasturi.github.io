@@ -84,7 +84,10 @@ small { font-size: .9375rem; color: var(--soft); }
 /* What a slide holds */
 .hero .in { width: 100%; }
 .hero h1 { font-size: clamp(3.3rem, 10.6vw, 12.4rem); line-height: .86; font-weight: 700; font-stretch: 122%; max-width: 7em; }
-.hero p { font-size: clamp(1.1rem, 1.6vw, 1.5rem); }
+.hero .role { font-size: clamp(1.1rem, 1.7vw, 1.6rem); font-weight: 620; line-height: 1.3; }
+.hero .bio { font-size: clamp(1rem, 1.25vw, 1.2rem); line-height: 1.45; max-width: 31em; margin-top: clamp(8px, .8vw, 12px); text-wrap: pretty; }
+.reach { display: flex; flex-wrap: wrap; gap: 0 28px; font-weight: 580; font-size: clamp(1rem, 1.25vw, 1.2rem); }
+.reach a { padding-block: 9px; text-decoration-color: var(--red); text-decoration-thickness: 2px; }
 .still { position: absolute; right: -12svh; top: -21%; height: 151%; width: auto; max-width: none; }
 .latest h2 { font-size: clamp(1.9rem, 3.8vw, 4rem); }
 .latest h2 a { text-decoration: none; }
@@ -218,7 +221,8 @@ footer.contact h2 { max-width: 8em; }
   .grid { grid-template-columns: minmax(0, 1fr); }
   .slides > section { padding: 84px var(--side) 92px; }
   .hero h1 { font-size: clamp(3rem, 15.6vw, 6.6rem); }
-  .still { right: auto; left: -30vw; top: -8%; height: auto; width: 160vw; }
+  .reach { gap: 0 18px; font-size: .9375rem; }
+  .still { opacity: .4; right: auto; left: -30vw; top: -8%; height: auto; width: 160vw; }
   .steps li a { padding-block: 22px; }
   .steps ol { gap: 4px; }
   .count { min-width: 0; }

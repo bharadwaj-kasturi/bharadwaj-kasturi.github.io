@@ -8,7 +8,7 @@ import { contact, Deck, ext, Facts, meme, MockView, More, Page, PostCard, type S
 export function Home({ posts }: { posts: Post[] }) {
   const latest = posts[0];
   const slides: (Slide | false)[] = [
-    { id: "start", label: "Bharadwaj Kasturi", scene: "print", effect: "rows", kind: "hero", body: <><h1>Bharadwaj Kasturi</h1><p>{site.tagline}</p></> },
+    { id: "start", label: "Bharadwaj Kasturi", scene: "print", effect: "rows", kind: "hero", body: <><h1>Bharadwaj Kasturi</h1><p className="role">{site.role} {site.tagline}</p><p className="bio">{site.bio}</p><p className="reach"><a href={`mailto:${site.email}`}>{site.email}</a><a href={site.linkedin} {...ext}>LinkedIn</a></p></> },
     { id: "what-i-do", label: "What I do", scene: "key", effect: "rows", body: <h2 data-decrypt="">I break in with permission. Then I help close the hole.</h2> },
     latest && {
       id: "latest-post", label: "Latest blog post", scene: "terminal", effect: "scan", kind: "latest",

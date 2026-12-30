@@ -67,10 +67,12 @@ void main(){
   float edge=q.x*q.x/.2209+(q.y+.02)*(q.y+.02)/.4356,press=sin(q.x*9.+q.y*5.)*sin(q.y*8.-q.x*4.+1.);
   float l=(1.-smoothstep(.72,1.12,edge+.09*press))*(.88+.12*press);
   l*=clamp((intro*1.5-uv.y*1.05)*3.5,0.,1.)*(1.-smoothstep(fade.x,fade.y,p.y)*.9);
+  // Below the print the last lines repeat, so a small print still fills a tall screen.
+  float own=step(uv.y,1.);if(own<.5) uv.y=.86+abs(mod(uv.y-1.,.28)-.14);
   float mid=texture2D(ridges,uv).r,id=floor(texture2D(ids,uv).r*255.+.5),now=step(p.x/size.x,sweep);
   float isRed=now*(1.-step(.5,abs(id-red)))+(1.-now)*(1.-step(.5,abs(id-old)));
   float t=.11+.45*l;vec3 c=mix(dim,ink,smoothstep(.02,.5,l));
-  if(isRed>.5){t=max(t*1.06,.24);c=hot;}
+  if(isRed*own>.5){t=max(t*1.06,.24);c=hot;}
   float s=1.3/ridge,on=1.-smoothstep(t-s,t+s,mid);
   gl_FragColor=vec4(mix(ground,c,on),1.);
 }`;
@@ -153,7 +155,7 @@ export function stage(canvas: HTMLCanvasElement, first: View, files: { ridges?: 
     wide = w > 760 && w > h;
     pitch = Math.round((wide ? Math.max(6, h / 145) : 4.5) * dpr);
     detail = Math.min(detail, wide ? 320 : 256);
-    unit = Math.max(wide ? h * 0.63 : Math.min(w * 0.94, h * 0.56), h / 1.95);
+    unit = h * 0.63;
     models.forEach((m) => { m.drawn = -1e9; });
     wake();
   };
@@ -165,8 +167,10 @@ export function stage(canvas: HTMLCanvasElement, first: View, files: { ridges?: 
   const place = (scene: string, room = 0) => {
     const w = W / dpr, h = H / dpr;
     if (scene === "print") {
-      const cx = wide ? w - unit * 0.66 : w * 0.5, cy = wide ? h * 0.545 : Math.max(unit * 0.76 + 44, h * 0.4);
-      return [cx - unit * 0.85, cy - unit * 1.2, unit * 1.7, unit * 2.4].map((v) => v * dpr);
+      // On a phone the print shrinks until only its faded edge touches the name.
+      const u = wide ? unit : Math.min(w * 0.94, h * 0.56, Math.max(110, (room - 40) / 1.32));
+      const cx = wide ? w - unit * 0.66 : w * 0.5, cy = wide ? h * 0.545 : 60 + u * 0.68;
+      return [cx - u * 0.85, cy - u * 1.2, u * 1.7, u * 2.4].map((v) => v * dpr);
     }
     if (wide) {
       const k = fit[scene] ?? 1, s = Math.min(h * 0.98, w * 0.6), cx = w - s * (k < 1 ? 0.47 : 0.485);
@@ -224,12 +228,12 @@ export function stage(canvas: HTMLCanvasElement, first: View, files: { ridges?: 
       gl.bindTexture(gl.TEXTURE_2D, ids);
       gl.uniform1i(u("ridges"), 0);
       gl.uniform1i(u("ids"), 1);
-      gl.uniform1f(u("ridge"), (unit * dpr) / 30);
+      gl.uniform1f(u("ridge"), b[2] / 51);
       gl.uniform1f(u("red"), red);
       gl.uniform1f(u("old"), old);
       gl.uniform1f(u("sweep"), sweep);
       gl.uniform1f(u("intro"), calm.matches ? 1 : 1 - Math.pow(1 - Math.min(1, (now - began) / 1900), 3));
-      gl.uniform2f(u("fade"), H * (wide ? 0.9 : 0.56), H * (wide ? 1.2 : 0.76));
+      gl.uniform2f(u("fade"), wide ? H * 0.9 : (room - 70) * dpr, wide ? H * 1.2 : (room + 14) * dpr);
     } else {
       gl.bindTexture(gl.TEXTURE_2D, m ? m.texture : none);
       gl.uniform1i(u("art"), 0);
@@ -256,7 +260,7 @@ export function stage(canvas: HTMLCanvasElement, first: View, files: { ridges?: 
     sweep = Math.min(1, sweep + passed / (free ? 1100 : 260));
     const turn = (id: number) => { if (id && id !== red && sweep >= 1) { old = red; red = id; sweep = 0; turned = t; } };
     if (prints && !calm.matches && current.scene === "print") {
-      const b = place("print");
+      const b = place("print", wide ? 0 : roomOf(current));
       if (!free) turn(idAt((tx - b[0]) / b[2], (ty - b[1]) / b[3]));
       else if (t - Math.max(turned, began) > 2800) turn(long[++step % long.length]);
     }
