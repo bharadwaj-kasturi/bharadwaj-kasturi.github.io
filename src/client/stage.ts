@@ -67,12 +67,13 @@ void main(){
   float edge=q.x*q.x/.2209+(q.y+.02)*(q.y+.02)/.4356,press=sin(q.x*9.+q.y*5.)*sin(q.y*8.-q.x*4.+1.);
   float l=(1.-smoothstep(.72,1.12,edge+.09*press))*(.88+.12*press);
   l*=clamp((intro*1.5-uv.y*1.05)*3.5,0.,1.)*(1.-smoothstep(fade.x,fade.y,p.y)*.9);
-  // Below the print the last lines repeat, so a small print still fills a tall screen.
-  float own=step(uv.y,1.);if(own<.5) uv.y=.86+abs(mod(uv.y-1.,.28)-.14);
+  // Above and below the print the outer lines repeat, so a small print still fills a tall screen.
+  // Red stays on the print: outside it, a red line could pass for the underline of a link.
+  float own=step(uv.y,1.)*step(0.,uv.y);own*=1.-smoothstep(.95,1.45,edge);if(uv.y>1.||uv.y<0.) uv.y=uv.y>1.?.86+abs(mod(uv.y-1.,.28)-.14):.14-abs(mod(-uv.y,.28)-.14);
   float mid=texture2D(ridges,uv).r,id=floor(texture2D(ids,uv).r*255.+.5),now=step(p.x/size.x,sweep);
   float isRed=now*(1.-step(.5,abs(id-red)))+(1.-now)*(1.-step(.5,abs(id-old)));
   float t=.11+.45*l;vec3 c=mix(dim,ink,smoothstep(.02,.5,l));
-  if(isRed*own>.5){t=max(t*1.06,.24);c=hot;}
+  own*=isRed;t=mix(t,max(t*1.06,.24),own);c=mix(c,hot,own);
   float s=1.3/ridge,on=1.-smoothstep(t-s,t+s,mid);
   gl_FragColor=vec4(mix(ground,c,on),1.);
 }`;
@@ -147,6 +148,16 @@ export function stage(canvas: HTMLCanvasElement, first: View, files: { ridges?: 
   let now = 0, last = 0, began = 0, busy = 0, seen = true, slow = 0, frames = 0;
   let current: View = { ...first }, next: View | null = null, effect: Effect = "scan", changed = 0;
 
+  /** Where the big name ends, so that the print can stay clear of it. */
+  let nameEnd = 0;
+  const measure = () => {
+    const name = first.beside?.querySelector("h1");
+    if (!name || first.scene !== "print") return;
+    const letters = document.createRange();
+    letters.selectNodeContents(name);
+    nameEnd = Math.max(0, ...[...letters.getClientRects()].map((b) => b.right));
+  };
+
   const resize = () => {
     dpr = Math.min(devicePixelRatio || 1, 2);
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -156,6 +167,7 @@ export function stage(canvas: HTMLCanvasElement, first: View, files: { ridges?: 
     pitch = Math.round((wide ? Math.max(6, h / 145) : 4.5) * dpr);
     detail = Math.min(detail, wide ? 320 : 256);
     unit = h * 0.63;
+    measure();
     models.forEach((m) => { m.drawn = -1e9; });
     wake();
   };
@@ -168,8 +180,10 @@ export function stage(canvas: HTMLCanvasElement, first: View, files: { ridges?: 
     const w = W / dpr, h = H / dpr;
     if (scene === "print") {
       // On a phone the print shrinks until only its faded edge touches the name.
-      const u = wide ? unit : Math.min(w * 0.94, h * 0.56, Math.max(110, (room - 40) / 1.32));
-      const cx = wide ? w - unit * 0.66 : w * 0.5, cy = wide ? h * 0.545 : 60 + u * 0.68;
+      // On a wide screen it stays to the right of the name, and gets smaller if there is too little room.
+      const left = nameEnd + w * 0.028, right = w * 0.988;
+      const u = wide ? Math.min(unit, right - left) : Math.min(w * 0.94, h * 0.56, Math.max(110, (room - 40) / 1.32));
+      const cx = wide ? Math.max(w - unit * 0.66, left + u * 0.5) : w * 0.5, cy = wide ? h * 0.545 : 60 + u * 0.68;
       return [cx - u * 0.85, cy - u * 1.2, u * 1.7, u * 2.4].map((v) => v * dpr);
     }
     if (wide) {
@@ -280,6 +294,7 @@ export function stage(canvas: HTMLCanvasElement, first: View, files: { ridges?: 
 
   model(first.scene);
   resize();
+  document.fonts?.ready.then(resize);
   new ResizeObserver(resize).observe(canvas);
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); }).observe(canvas);
   calm.addEventListener("change", wake);
